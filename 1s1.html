@@ -196,6 +196,38 @@
             outline: none;
         }
 
+        /* قسم التقييم والتعليقات */
+        .rating-box {
+            text-align: center;
+            margin-top: 40px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 20px;
+        }
+
+        .stars {
+            font-size: 40px;
+            cursor: pointer;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+            .stars span:hover, .stars span.active {
+                color: #f1c40f;
+            }
+
+        .feedback-input {
+            width: 100%;
+            max-width: 500px;
+            padding: 15px;
+            margin-top: 10px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid #f1c40f;
+            color: #fff;
+            border-radius: 10px;
+            outline: none;
+            font-size: 16px;
+        }
+
         .footer-link {
             text-align: center;
             margin-top: 40px;
@@ -211,13 +243,9 @@
                 transition: 0.3s;
             }
 
-                .footer-link a:hover {
-                    text-shadow: 0 0 10px #f1c40f;
-                }
-
         /* الطباعة */
         @media print {
-            .no-print, #loginOverlay, .btn-del, .btn-edit, .add-btns {
+            .no-print, #loginOverlay, .rating-box, .btn-del, .btn-edit, .add-btns {
                 display: none !important;
             }
 
@@ -255,13 +283,11 @@
 </head>
 <body onload="sortAndRefresh()">
 
-    <!-- شاشة الدخول -->
     <div id="loginOverlay">
         <div class="login-box">
             <div style="font-size: 50px; margin-bottom: 10px;">🏛️</div>
             <h2>ثانوية الزيانية</h2>
-            <p style="color: #bdc3c7; font-size: 14px; margin-bottom: 15px;">أدخل رمز الوصول للمتابعة</p>
-            <input type="password" id="passInput" class="login-input" placeholder="الرمز السري">
+            <input type="password" id="passInput" class="login-input" placeholder="رمز الدخول السري">
             <p id="errorMsg">❌ الرمز غير صحيح، حاول مجدداً</p>
             <button class="btn btn-print" style="width:100%" onclick="checkPass()">تأكيد الهوية</button>
         </div>
@@ -276,7 +302,7 @@
             <div class="add-btns">
                 <input type="text" id="newLastName" placeholder="اللقب" style="padding:10px; border-radius:5px; border:1px solid #f1c40f; background:transparent; color:#fff; outline:none;">
                 <input type="text" id="newFirstName" placeholder="الاسم" style="padding:10px; border-radius:5px; border:1px solid #f1c40f; background:transparent; color:#fff; outline:none;">
-                <button class="btn btn-add" onclick="addRow()">+ إضافة تلميذ</button>
+                <button class="btn btn-add" onclick="addRow()">+ إضافة</button>
             </div>
         </div>
 
@@ -288,9 +314,7 @@
         <div class="section" id="schedule-section">
             <h2>📅 البرنامج الأسبوعي للحصص</h2>
             <table>
-                <thead>
-                    <tr><th class="day-column">اليوم</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
-                </thead>
+                <thead><tr><th class="day-column">اليوم</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
                 <tbody>
                     <tr><td class="day-column">الأحد</td><td>رياضيات</td><td>عربية</td><td>فرنسية</td><td>انجليزية</td><td>علوم</td><td>علوم</td><td>فيزياء</td><td>فيزياء</td></tr>
                     <tr><td class="day-column">الاثنين</td><td>علوم</td><td>علوم</td><td>معلوماتية</td><td>تكنولوجيا</td><td>رياضيات</td><td>عربية</td><td>رياضة</td><td>رياضة</td></tr>
@@ -302,11 +326,9 @@
         </div>
 
         <div class="section" id="students-section">
-            <h2>👥 سجل تلاميذ قسم 1S1 الكامل</h2>
+            <h2>👥 سجل تلاميذ قسم 1S1</h2>
             <table id="studentsTable">
-                <thead>
-                    <tr><th style="width: 10%;">ID</th><th>اللقب</th><th>الاسم</th><th class="no-print">إجراءات</th></tr>
-                </thead>
+                <thead><tr><th style="width: 10%;">ID</th><th>اللقب</th><th>الاسم</th><th class="no-print">إجراءات</th></tr></thead>
                 <tbody id="tableBody">
                     <!-- القائمة الكاملة -->
                     <tr><td></td><td>أوقوشيح</td><td>عيصام</td><td class="no-print"><button class="btn btn-edit" onclick="editRow(this)">تعديل</button><button class="btn btn-del" onclick="deleteRow(this)">حذف</button></td></tr>
@@ -343,7 +365,17 @@
             </table>
         </div>
 
-        <!-- الرابط المُعاد -->
+        <!-- قسم التقييم والتعليقات -->
+        <div class="rating-box no-print">
+            <h3>⭐ تقييمك للمنصة الرقمية</h3>
+            <div class="stars" id="starContainer">
+                <span onclick="setRating(1)">★</span><span onclick="setRating(2)">★</span><span onclick="setRating(3)">★</span><span onclick="setRating(4)">★</span><span onclick="setRating(5)">★</span>
+            </div>
+            <textarea class="feedback-input" id="feedback" rows="3" placeholder="اترك تعليقك هنا لزملائك..."></textarea>
+            <br><br>
+            <button class="btn btn-print" onclick="submitRating()">إرسال التقييم والتعليق</button>
+        </div>
+
         <div class="footer-link no-print">
             <a href="https://education.gov.dz" target="_blank">🔗 رابط موقع فضاء أولياء التلاميذ</a>
         </div>
@@ -378,35 +410,44 @@
 
         function editRow(btn) {
             let row = btn.closest('tr');
-            let lastName = row.cells[1].innerText;
-            let firstName = row.cells[2].innerText;
-            row.cells[1].innerHTML = `<input type="text" class="edit-input" value="${lastName}">`;
-            row.cells[2].innerHTML = `<input type="text" class="edit-input" value="${firstName}">`;
+            let ln = row.cells[1].innerText;
+            let fn = row.cells[2].innerText;
+            row.cells[1].innerHTML = `<input type="text" class="edit-input" value="${ln}">`;
+            row.cells[2].innerHTML = `<input type="text" class="edit-input" value="${fn}">`;
             row.cells[3].innerHTML = `<button class="btn btn-save" onclick="saveRow(this)">حفظ</button>`;
         }
 
         function saveRow(btn) {
             let row = btn.closest('tr');
-            let newLastName = row.cells[1].querySelector('input').value;
-            let newFirstName = row.cells[2].querySelector('input').value;
-            row.cells[1].innerText = newLastName;
-            row.cells[2].innerText = newFirstName;
+            let ln = row.cells[1].querySelector('input').value;
+            let fn = row.cells[2].querySelector('input').value;
+            row.cells[1].innerText = ln;
+            row.cells[2].innerText = fn;
             row.cells[3].innerHTML = `<button class="btn btn-edit" onclick="editRow(this)">تعديل</button><button class="btn btn-del" onclick="deleteRow(this)">حذف</button>`;
             sortAndRefresh();
         }
 
-        function deleteRow(btn) {
-            if (confirm("حذف التلميذ؟")) { btn.closest('tr').remove(); sortAndRefresh(); }
-        }
+        function deleteRow(btn) { if (confirm("حذف التلميذ؟")) { btn.closest('tr').remove(); sortAndRefresh(); } }
 
         function sortAndRefresh() {
             let table = document.getElementById("tableBody");
             let rows = Array.from(table.rows);
             rows.sort((a, b) => a.cells[1].innerText.localeCompare(b.cells[1].innerText, 'ar'));
-            rows.forEach((row, index) => {
-                row.cells[0].innerText = index + 1;
-                table.appendChild(row);
-            });
+            rows.forEach((row, index) => { row.cells[0].innerText = index + 1; table.appendChild(row); });
+        }
+
+        let currentRating = 0;
+        function setRating(n) {
+            currentRating = n;
+            let stars = document.getElementById("starContainer").querySelectorAll("span");
+            stars.forEach((s, i) => s.classList.toggle("active", i < n));
+        }
+
+        function submitRating() {
+            if (currentRating === 0) return alert("اختر النجوم أولاً!");
+            alert("شكراً! تم استلام تقييمك بـ " + currentRating + " نجوم وتعليقك بنجاح.");
+            document.getElementById("feedback").value = "";
+            setRating(0);
         }
 
         function printSchedule() { document.body.classList.add('print-schedule'); document.body.classList.remove('print-list'); window.print(); }
